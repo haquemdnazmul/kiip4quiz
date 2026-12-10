@@ -75,6 +75,12 @@ h2{font-size:15px;color:var(--mut);font-weight:600;margin:20px 0 8px}
 .rv .m{font-size:13px;color:var(--mut)}
 input[type=search]{width:100%;font:16px inherit;padding:12px;border:1.5px solid var(--clip);border-radius:12px;background:var(--card);color:var(--ink)}
 .wl{margin-top:10px}
+.wu{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.wu .chip{flex:none;scroll-snap-align:start;min-height:40px}
+.wu .chip b{color:var(--or);margin-right:4px}
+.wu .chip[aria-pressed=true] b{color:#ffd2a6}
+.wh{position:sticky;top:52px;z-index:2;background:var(--teal);color:#fff;border-radius:10px;padding:8px 12px;margin:16px 0 4px;font-weight:800;font-size:17px}
+.wh small{font-weight:400;opacity:.85;font-size:13px;margin-left:6px}
 .wl div{border-bottom:1px solid var(--line);padding:8px 2px}
 .wl .k{font-weight:700;font-size:18px}
 .wl .m{font-size:13px;color:var(--mut)}
@@ -119,7 +125,9 @@ input[type=search]{width:100%;font:16px inherit;padding:12px;border:1.5px solid 
 </section>
 
 <section id="words" hidden>
-<input type="search" id="q" placeholder="Search Korean or English">
+<h2>Chapter</h2>
+<div class="wu" id="wu"></div>
+<input type="search" id="q" placeholder="Search Korean or English" style="margin-top:12px">
 <p class="info" id="wc"></p>
 <div class="wl" id="wl"></div>
 </section>
@@ -231,15 +239,31 @@ function finish(){
 }
 $('#again').onclick=()=>{show('setup');setup()};
 $('#redo').onclick=()=>{const ws=wrong.map(q=>q.w);const ts=wrong.map(q=>q.t);Q=shuf(ws.map((w,i)=>makeQ(w,ts[i])));qi=0;score=0;wrong=[];show('quiz');ask()};
+let wunit=ld('k4wunit',0);
+function wchips(){
+  const all=`<button class="chip" data-u="0" aria-pressed="${wunit==0}">All chapters</button>`;
+  $('#wu').innerHTML=all+T.map((t,i)=>`<button class="chip" data-u="${i+1}" aria-pressed="${wunit==i+1}"><b>${i+1}과</b>${esc(t.split('|')[0])}</button>`).join('');
+  const c=document.querySelector('#wu .chip[aria-pressed=true]');if(c)c.scrollIntoView({block:'nearest',inline:'center'});
+}
+$('#wu').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;wunit=+b.dataset.u;sv('k4wunit',wunit);wchips();words();window.scrollTo(0,0)};
 function words(){
   const q=$('#q').value.trim().toLowerCase(),qn=q.replace(/\s/g,'');
-  const r=V.filter(w=>cfg.u.includes(w.u)||q).filter(w=>!q||w.k.replace(/\s/g,'').includes(qn)||w.e.toLowerCase().includes(q)||(w.s||'').includes(q)||(w.a||'').includes(q));
-  $('#wc').textContent=q?`${r.length} matches in all units`:`${r.length} words in the selected units`;
-  $('#wl').innerHTML=r.slice(0,400).map(w=>`<div><span class="k" lang="ko">${esc(w.k)}</span>${w.n?'<span class="x">extra</span>':''}<div>${esc(w.e)}</div>${w.s?`<div class="m">유의어 ${esc(w.s)}</div>`:''}${w.a?`<div class="m">반의어 ${esc(w.a)}</div>`:''}<div class="m">${w.u}과 · ${w.b=='W'?'WB ':''}p.${w.p}</div></div>`).join('')+(r.length>400?'<p class="info">Showing the first 400. Search to narrow down.</p>':'');
+  const r=V.filter(w=>(!wunit||w.u==wunit)&&(!q||w.k.replace(/\s/g,'').includes(qn)||w.e.toLowerCase().includes(q)||(w.s||'').includes(q)||(w.a||'').includes(q)));
+  const ch=wunit?`${wunit}과 ${T[wunit-1].split('|')[0]}`:'all chapters';
+  $('#wc').textContent=q?`${r.length} matches in ${ch}`:`${r.length} words in ${ch}`;
+  const lim=q?r:r.slice(0,wunit?9999:400);
+  let html='',cur=0;
+  for(const w of lim){
+    if(w.u!=cur){cur=w.u;const t=T[cur-1].split('|');html+=`<div class="wh">${cur}과 ${esc(t[0])}<small>${esc(t[1])}</small></div>`}
+    html+=`<div><span class="k" lang="ko">${esc(w.k)}</span>${w.n?'<span class="x">extra</span>':''}<div>${esc(w.e)}</div>${w.s?`<div class="m">유의어 ${esc(w.s)}</div>`:''}${w.a?`<div class="m">반의어 ${esc(w.a)}</div>`:''}<div class="m">${w.u}과 ${esc(T[w.u-1].split('|')[0])} · ${w.b=='W'?'workbook ':'textbook '}p.${w.p}</div></div>`;
+  }
+  if(lim.length<r.length)html+='<p class="info">Showing the first 400. Pick a chapter or search to see more.</p>';
+  if(!r.length)html='<p class="info">No words match.</p>';
+  $('#wl').innerHTML=html;
 }
 $('#q').oninput=words;
 $('#tabQ').onclick=()=>{$('#tabQ').setAttribute('aria-pressed',true);$('#tabW').setAttribute('aria-pressed',false);show('setup');setup()};
-$('#tabW').onclick=()=>{$('#tabW').setAttribute('aria-pressed',true);$('#tabQ').setAttribute('aria-pressed',false);show('words');words()};
+$('#tabW').onclick=()=>{$('#tabW').setAttribute('aria-pressed',true);$('#tabQ').setAttribute('aria-pressed',false);show('words');wchips();words()};
 setup();
 if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
