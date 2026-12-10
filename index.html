@@ -75,6 +75,11 @@ h2{font-size:15px;color:var(--mut);font-weight:600;margin:20px 0 8px}
 .rv .m{font-size:13px;color:var(--mut)}
 input[type=search]{width:100%;font:16px inherit;padding:12px;border:1.5px solid var(--clip);border-radius:12px;background:var(--card);color:var(--ink)}
 .wl{margin-top:10px}
+.it{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start}
+.st{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-content:center;font-size:26px;line-height:1;color:var(--clip);border-radius:10px}
+.st[aria-pressed=true]{color:var(--or)}
+.st:focus-visible{outline:3px solid var(--or)}
+.fbg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
 .wu{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
 .wu .chip{flex:none;scroll-snap-align:start;min-height:40px}
 .wu .chip b{color:var(--or);margin-right:4px}
@@ -90,7 +95,7 @@ input[type=search]{width:100%;font:16px inherit;padding:12px;border:1.5px solid 
 </style>
 </head>
 <body>
-<header><h1>KIIP 4 어휘 퀴즈</h1><button id="tabQ" aria-pressed="true">Quiz</button><button id="tabW" aria-pressed="false">Words</button></header>
+<header><h1>KIIP 4 어휘 퀴즈</h1><button id="tabQ" aria-pressed="true">Quiz</button><button id="tabW" aria-pressed="false">Words</button><button id="tabS" aria-pressed="false" aria-label="Starred words">★ <span id="sc">0</span></button></header>
 <main>
 <section id="setup">
 <h2>Units</h2>
@@ -103,6 +108,7 @@ input[type=search]{width:100%;font:16px inherit;padding:12px;border:1.5px solid 
 <h2>How many questions</h2>
 <div class="chips" id="nums"></div>
 <button class="go" id="start">Start quiz</button>
+<button class="sec" id="starq">★ Quiz my starred words (<span id="sc2">0</span>)</button>
 <button class="sec" id="mist">Practise my mistakes (<span id="mc">0</span>)</button>
 <p class="info" id="pool"></p>
 </section>
@@ -125,8 +131,9 @@ input[type=search]{width:100%;font:16px inherit;padding:12px;border:1.5px solid 
 </section>
 
 <section id="words" hidden>
-<h2>Chapter</h2>
-<div class="wu" id="wu"></div>
+<div id="shead" hidden><h2 style="font-size:20px;color:var(--ink);font-weight:800;margin-top:6px">★ Starred words</h2><p class="info" style="margin-top:0">Words you marked to read again. Tap ★ to remove one.</p><button class="go" id="starq2" style="margin-top:8px">Quiz my starred words</button></div>
+<div id="whead"><h2>Chapter</h2>
+<div class="wu" id="wu"></div></div>
 <input type="search" id="q" placeholder="Search Korean or English" style="margin-top:12px">
 <p class="info" id="wc"></p>
 <div class="wl" id="wl"></div>
@@ -148,6 +155,14 @@ const NUMS=[10,20,50,0];
 let cfg=ld('k4cfg',{u:[1],t:'mix',s:'all',n:20});
 let miss=ld('k4miss',[]);       // word indices answered wrong
 let stat=ld('k4stat',{});       // unit -> [right,total]
+let star=new Set(ld('k4star',[])); // "unit|korean" ids of starred words
+const sid=w=>w.u+'|'+w.k;
+const starBtn=w=>`<button class="st" data-s="${esc(sid(w))}" aria-pressed="${star.has(sid(w))}" aria-label="Star ${esc(w.k)}">${star.has(sid(w))?'★':'☆'}</button>`;
+function starCount(){const n=V.filter(w=>star.has(sid(w))).length;$('#sc').textContent=n;$('#sc2').textContent=n;return n}
+function toggleStar(b){const k=b.dataset.s;if(star.has(k))star.delete(k);else star.add(k);sv('k4star',[...star]);
+  document.querySelectorAll(`.st[data-s="${CSS.escape(k)}"]`).forEach(x=>{const on=star.has(k);x.setAttribute('aria-pressed',on);x.textContent=on?'★':'☆'});starCount()}
+document.addEventListener('click',e=>{const b=e.target.closest('.st');if(b){e.stopPropagation();toggleStar(b);if(starOnly)setTimeout(words,250)}},true);
+let starOnly=false;
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const kw=s=>s.split('; ')[0].replace(/\s*\(.*$/,'').trim();       // first Korean item of a syn/ant field
 const kws=s=>s?s.split('; ').map(x=>x.replace(/\s*\(.*$/,'').trim()):[];
@@ -187,7 +202,7 @@ function setup(){
   const p=pool(),e=cfg.t=='mix'?p:p.filter(w=>eligible(w,cfg.t));
   $('#pool').textContent=cfg.u.length?`${e.length} words available for this quiz.`:'Pick at least one unit.';
   $('#start').style.opacity=e.length?1:.4;
-  $('#mc').textContent=miss.length;
+  $('#mc').textContent=miss.length;starCount();
   sv('k4cfg',cfg);
 }
 $('#units').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const u=+b.dataset.u;cfg.u=cfg.u.includes(u)?cfg.u.filter(x=>x!=u):[...cfg.u,u].sort((a,b)=>a-b);setup()};
@@ -220,7 +235,7 @@ $('#opts').onclick=e=>{
   if(ok){score++;miss=miss.filter(i=>i!=q.w.i)}else{wrong.push(q);if(!miss.includes(q.w.i))miss.push(q.w.i)}
   sv('k4miss',miss);
   const w=q.w;
-  $('#fb').innerHTML=`<div class="k" lang="ko">${esc(w.k)}${w.n?'<span class="x">extra</span>':''}</div><div>${esc(w.e)}</div>`+
+  $('#fb').innerHTML=`<div class="fbg"><div><div class="k" lang="ko">${esc(w.k)}${w.n?'<span class="x">extra</span>':''}</div><div>${esc(w.e)}</div></div>${starBtn(w)}</div>`+
    (w.s?`<div class="sa"><b>유의어</b> ${esc(w.s)}</div>`:'')+(w.a?`<div class="sa"><b class="a">반의어</b> ${esc(w.a)}</div>`:'')+
    `<div class="m">${w.u}과 ${esc(T[w.u-1].split('|')[0])} · ${w.b=='W'?'workbook ':'textbook '}p.${w.p}</div>`;
   $('#fb').className='fb on';$('#next').hidden=false;$('#qscore').textContent=`${score} correct`;
@@ -234,7 +249,7 @@ function finish(){
   $('#pct').textContent=n?Math.round(score/n*100)+'%':'–';
   $('#sum').textContent=`${score} of ${n} correct`;
   $('#rvh').hidden=!wrong.length;$('#redo').hidden=!wrong.length;
-  $('#rv').innerHTML=wrong.map(q=>`<div class="rv"><div class="k" lang="ko">${esc(q.w.k)}</div><div>${esc(q.w.e)}</div><div class="m">${q.t=='syn'?'유의어: '+esc(q.ans)+' · ':q.t=='ant'?'반의어: '+esc(q.ans)+' · ':''}${q.w.u}과 · ${q.w.b=='W'?'workbook ':''}p.${q.w.p}</div></div>`).join('');
+  $('#rv').innerHTML=wrong.map(q=>`<div class="rv it"><div><div class="k" lang="ko">${esc(q.w.k)}</div><div>${esc(q.w.e)}</div><div class="m">${q.t=='syn'?'유의어: '+esc(q.ans)+' · ':q.t=='ant'?'반의어: '+esc(q.ans)+' · ':''}${q.w.u}과 · ${q.w.b=='W'?'workbook ':''}p.${q.w.p}</div></div>${starBtn(q.w)}</div>`).join('');
   show('done');
 }
 $('#again').onclick=()=>{show('setup');setup()};
@@ -248,22 +263,27 @@ function wchips(){
 $('#wu').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;wunit=+b.dataset.u;sv('k4wunit',wunit);wchips();words();window.scrollTo(0,0)};
 function words(){
   const q=$('#q').value.trim().toLowerCase(),qn=q.replace(/\s/g,'');
-  const r=V.filter(w=>(!wunit||w.u==wunit)&&(!q||w.k.replace(/\s/g,'').includes(qn)||w.e.toLowerCase().includes(q)||(w.s||'').includes(q)||(w.a||'').includes(q)));
-  const ch=wunit?`${wunit}과 ${T[wunit-1].split('|')[0]}`:'all chapters';
+  const r=V.filter(w=>(starOnly?star.has(sid(w)):(!wunit||w.u==wunit))&&(!q||w.k.replace(/\s/g,'').includes(qn)||w.e.toLowerCase().includes(q)||(w.s||'').includes(q)||(w.a||'').includes(q)));
+  const ch=starOnly?'your starred words':wunit?`${wunit}과 ${T[wunit-1].split('|')[0]}`:'all chapters';
   $('#wc').textContent=q?`${r.length} matches in ${ch}`:`${r.length} words in ${ch}`;
-  const lim=q?r:r.slice(0,wunit?9999:400);
+  const lim=q||starOnly?r:r.slice(0,wunit?9999:400);
   let html='',cur=0;
   for(const w of lim){
     if(w.u!=cur){cur=w.u;const t=T[cur-1].split('|');html+=`<div class="wh">${cur}과 ${esc(t[0])}<small>${esc(t[1])}</small></div>`}
-    html+=`<div><span class="k" lang="ko">${esc(w.k)}</span>${w.n?'<span class="x">extra</span>':''}<div>${esc(w.e)}</div>${w.s?`<div class="m">유의어 ${esc(w.s)}</div>`:''}${w.a?`<div class="m">반의어 ${esc(w.a)}</div>`:''}<div class="m">${w.u}과 ${esc(T[w.u-1].split('|')[0])} · ${w.b=='W'?'workbook ':'textbook '}p.${w.p}</div></div>`;
+    html+=`<div class="it"><div><span class="k" lang="ko">${esc(w.k)}</span>${w.n?'<span class="x">extra</span>':''}<div>${esc(w.e)}</div>${w.s?`<div class="m">유의어 ${esc(w.s)}</div>`:''}${w.a?`<div class="m">반의어 ${esc(w.a)}</div>`:''}<div class="m">${w.u}과 ${esc(T[w.u-1].split('|')[0])} · ${w.b=='W'?'workbook ':'textbook '}p.${w.p}</div></div>${starBtn(w)}</div>`;
   }
   if(lim.length<r.length)html+='<p class="info">Showing the first 400. Pick a chapter or search to see more.</p>';
-  if(!r.length)html='<p class="info">No words match.</p>';
+  if(!r.length)html=starOnly&&!q?'<p class="info">No starred words yet. Tap ☆ next to a word (in Words or after a quiz answer) to save it here.</p>':'<p class="info">No words match.</p>';
+  $('#starq2').hidden=!r.length||!starOnly;
   $('#wl').innerHTML=html;
 }
 $('#q').oninput=words;
-$('#tabQ').onclick=()=>{$('#tabQ').setAttribute('aria-pressed',true);$('#tabW').setAttribute('aria-pressed',false);show('setup');setup()};
-$('#tabW').onclick=()=>{$('#tabW').setAttribute('aria-pressed',true);$('#tabQ').setAttribute('aria-pressed',false);show('words');wchips();words()};
+const tab=n=>['tabQ','tabW','tabS'].forEach(x=>$('#'+x).setAttribute('aria-pressed',x==n));
+$('#tabQ').onclick=()=>{tab('tabQ');show('setup');setup()};
+$('#tabW').onclick=()=>{tab('tabW');starOnly=false;$('#shead').hidden=true;$('#whead').hidden=false;$('#q').value='';show('words');wchips();words()};
+$('#tabS').onclick=()=>{tab('tabS');starOnly=true;$('#shead').hidden=false;$('#whead').hidden=true;$('#q').value='';show('words');words()};
+const starQuiz=()=>{const ws=V.filter(w=>star.has(sid(w)));if(!ws.length){$('#tabS').click();return}tab('tabQ');begin(ws,null)};
+$('#starq').onclick=starQuiz;$('#starq2').onclick=starQuiz;
 setup();
 if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

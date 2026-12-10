@@ -1,6 +1,6 @@
 // Keeps the whole app on the phone so it opens with no internet.
 // The page itself is fetched fresh when online (so updates show at once) and falls back to the saved copy offline.
-const CACHE = 'kiip4quiz-v3';
+const CACHE = 'kiip4quiz-v4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
