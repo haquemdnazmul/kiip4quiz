@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>KIIP 4 quiz</title>
-<meta name="description" content="Multiple-choice vocabulary quiz for KIIP level 4 (한국어와 한국문화 중급2): 1,945 words from the textbook and workbook, by unit, with English, synonyms and antonyms. Works offline.">
+<meta name="description" content="Vocabulary quiz, textbook dialogs and readings for KIIP level 4 (한국어와 한국문화 중급2): 1,945 words from the textbook and workbook, by unit, with English, synonyms and antonyms. Works offline.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script src="mock.js"></script>
+<script src="read.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -119,11 +120,50 @@ header button{padding:6px 10px}
 .tw{box-sizing:border-box;width:100%;min-height:140px;font:16px inherit;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin-top:8px}
 details summary{cursor:pointer;color:var(--teal);font-weight:700;margin-top:8px}
 .tq .m{font-size:13px;color:var(--mut)}
+
+/* Read tab: textbook dialogs and reading texts */
+@media (max-width:400px){header{gap:6px}header h1{font-size:17px}header button{padding:6px 8px;font-size:13px}}
+.rul{display:grid;gap:8px}
+.ruc{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1.5px solid var(--clip);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:0 10px;align-items:center}
+.ruc b{font-size:20px;color:var(--or);grid-row:span 2}.ruc .t{font-weight:700}.ruc .e{font-size:13px;color:var(--mut)}.ruc .c{grid-row:span 2;font-size:12px;color:var(--mut);text-align:right}
+.ruc:focus-visible{outline:3px solid var(--or)}
+.rhero{background:var(--teal);color:#fff;border-radius:18px;padding:14px 16px;margin-top:10px}.rhero h3{margin:0;font-size:21px}.rhero div{opacity:.9;font-size:14px}
+.utabs{display:flex;gap:4px;margin:10px 0 4px;border-bottom:2px solid var(--line)}
+.utabs button{all:unset;cursor:pointer;flex:1;text-align:center;padding:10px 8px;font-weight:700;font-size:15px;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px}
+.utabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--or)}
+.rtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.rtools .chip{border-radius:20px}
+.rh{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;margin:24px 0 6px}
+.rh h4{margin:0;font-size:19px;line-height:1.35;word-break:keep-all;border-left:5px solid var(--or);padding-left:10px}
+.rh .en{grid-column:1/-1}
+.rp{cursor:pointer;padding:6px 4px;border-radius:10px}
+.rk{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}
+.rk p{margin:0;font-size:18px;line-height:1.85;word-break:keep-all}
+.rp .en{font-size:15px;line-height:1.6}
+.rp.box{background:var(--card);border:1.5px solid var(--clip);border-left:5px solid var(--teal);padding:12px 14px;margin:12px 0}
+.rp.box .rk p{font-size:16px;line-height:1.75}
+.bh{font-size:13px;font-weight:800;color:var(--teal);margin-bottom:4px}
+.say{all:unset;cursor:pointer;width:38px;height:38px;flex:none;display:inline-grid;place-content:center;border-radius:50%;font-size:17px;background:color-mix(in srgb,var(--teal) 10%,var(--card));border:1px solid var(--line)}
+.say.on{background:var(--or);border-color:var(--or)}
+.dlg{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-top:14px}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.dh b{font-size:18px}
+.dh .sec{width:auto;margin:0;padding:8px 14px;flex:none}
+.tg{font-size:11px;color:#fff;background:var(--or);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:3px;font-weight:600}
+.rp2{margin:10px 0 4px;align-items:center}.rp2 .chip{min-height:34px;font-size:14px;padding:0 10px}
+.lines{display:grid;gap:10px;margin-top:10px}
+.ln{display:flex;flex-direction:column;align-items:flex-start;max-width:88%}
+.ln.s1{align-self:flex-end;align-items:flex-end}
+.who{font-size:12px;color:var(--mut);margin:0 6px 2px}
+.bub{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;background:color-mix(in srgb,var(--teal) 10%,var(--bg));border-radius:16px 16px 16px 4px;padding:9px 10px 9px 13px;font-size:17px;line-height:1.55;word-break:keep-all}
+.ln.s1 .bub{background:color-mix(in srgb,var(--or) 14%,var(--bg));border-radius:16px 16px 4px 16px}
+.bub .en{grid-column:1/-1;margin-top:0}
+.bub.hid{cursor:pointer;border:2px dashed var(--clip);background:transparent}
+.ln.now .bub{outline:3px solid var(--or)}
+@media (min-width:768px){main{max-width:760px}.rul{grid-template-columns:1fr 1fr}.ln{max-width:75%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><h1>KIIP 4</h1><button id="tabQ" aria-pressed="true">Quiz</button><button id="tabT" aria-pressed="false">Test</button><button id="tabW" aria-pressed="false">Words</button><button id="tabS" aria-pressed="false" aria-label="Starred words">★ <span id="sc">0</span></button></header>
+<header><h1>KIIP 4</h1><button id="tabQ" aria-pressed="true">Quiz</button><button id="tabR" aria-pressed="false">Read</button><button id="tabT" aria-pressed="false">Test</button><button id="tabW" aria-pressed="false">Words</button><button id="tabS" aria-pressed="false" aria-label="Starred words">★ <span id="sc">0</span></button></header>
 <main>
 <section id="setup">
 <h2>Units</h2>
@@ -167,6 +207,7 @@ details summary{cursor:pointer;color:var(--teal);font-weight:700;margin-top:8px}
 <div class="wl" id="wl"></div>
 </section>
 <section id="tlist" hidden></section>
+<section id="read" hidden></section>
 <section id="trun" hidden></section>
 <p class="info">Words from 한국어와 한국문화 중급2 (textbook checklist + extra words from the textbook and workbook). English, 유의어 and 반의어 were added for study, so check unfamiliar ones in a dictionary. Works offline once opened.</p>
 </main>
@@ -238,7 +279,7 @@ function setup(){
 $('#units').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const u=+b.dataset.u;cfg.u=cfg.u.includes(u)?cfg.u.filter(x=>x!=u):[...cfg.u,u].sort((a,b)=>a-b);setup()};
 $('#uAll').onclick=()=>{cfg.u=T.map((_,i)=>i+1);setup()};
 $('#uNone').onclick=()=>{cfg.u=[];setup()};
-function show(id){['setup','quiz','done','words','tlist','trun'].forEach(s=>$('#'+s).hidden=s!=id);window.scrollTo(0,0)}
+function show(id){if(id!='read'&&window.speechSynthesis)speechSynthesis.cancel();['setup','quiz','done','words','tlist','trun','read'].forEach(s=>$('#'+s).hidden=s!=id);window.scrollTo(0,0)}
 function begin(words,type){
   if(!words.length)return;
   Q=shuf(words.slice()).slice(0,cfg.n||words.length).map(w=>makeQ(w,type));
@@ -308,12 +349,75 @@ function words(){
   $('#wl').innerHTML=html;
 }
 $('#q').oninput=words;
-const tab=n=>['tabQ','tabT','tabW','tabS'].forEach(x=>$('#'+x).setAttribute('aria-pressed',x==n));
+const tab=n=>['tabQ','tabR','tabT','tabW','tabS'].forEach(x=>$('#'+x).setAttribute('aria-pressed',x==n));
 $('#tabQ').onclick=()=>{tab('tabQ');show('setup');setup()};
 $('#tabW').onclick=()=>{tab('tabW');starOnly=false;$('#shead').hidden=true;$('#whead').hidden=false;$('#q').value='';show('words');wchips();words()};
 $('#tabS').onclick=()=>{tab('tabS');starOnly=true;$('#shead').hidden=false;$('#whead').hidden=true;$('#q').value='';show('words');words()};
 const starQuiz=()=>{const ws=V.filter(w=>star.has(sid(w)));if(!ws.length){$('#tabS').click();return}tab('tabQ');begin(ws,null)};
 $('#starq').onclick=starQuiz;$('#starq2').onclick=starQuiz;
+
+// ---------- Read tab: textbook dialogs and reading texts ----------
+const RD=window.K4R||{};
+let rU=0,rview=ld('k4rview','dl'),rshown=new Set(),hideSp='';
+const TTS='speechSynthesis' in window;
+let rate=ld('k4rate',0.9),koVoice=null,playing=null;
+function pickVoice(){if(!TTS)return;const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));koVoice=vs.find(v=>/Yuna|Google|Heami|SunHi|InJoon/i.test(v.name))||vs[0]||null}
+if(TTS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function stopTalk(){if(TTS)speechSynthesis.cancel();playing=null;document.querySelectorAll('.say.on').forEach(b=>b.classList.remove('on'))}
+function say(texts,btn){
+  if(!TTS)return;const again=playing===btn;stopTalk();if(again)return;
+  playing=btn;btn&&btn.classList.add('on');
+  texts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(String(t).replace(/[㉠-㉿①-⑳]/g,' '));u.lang='ko-KR';if(koVoice)u.voice=koVoice;u.rate=rate;
+    if(t.el)u.onstart=()=>{document.querySelectorAll('.ln.now').forEach(x=>x.classList.remove('now'));t.el.classList.add('now');t.el.scrollIntoView({block:'nearest',behavior:'smooth'})};
+    if(i==texts.length-1)u.onend=()=>{if(playing===btn){btn&&btn.classList.remove('on');playing=null;document.querySelectorAll('.ln.now').forEach(x=>x.classList.remove('now'))}};
+    speechSynthesis.speak(u)});
+}
+const sayB=k=>TTS?`<button class="say" data-say="${esc(k)}" aria-label="Listen">🔊</button>`:'';
+const rtr=()=>`<div class="rtools"><button class="trb" id="rtr" aria-pressed="${tr}" style="margin:0">${tr?'Hide English':'English 번역'}</button>${TTS?`<button class="chip" id="rate" aria-pressed="${rate<0.8}">🐢 Slow voice</button>`:''}</div>`;
+function rlist(){
+  rU=0;stopTalk();show('read');
+  $('#read').innerHTML=`<h2 style="font-size:20px;color:var(--ink);font-weight:800;margin-top:4px">Textbook dialogs and readings</h2><p class="info" style="margin-top:0">말하기, 듣기 and 문법 conversations plus the 읽기 and 문화와 정보 texts of each unit, with English and 🔊 audio.</p><div class="rul">`+
+  T.map((t,i)=>{const r=RD[i+1]||{read:[],dlg:[]},[k,e]=t.split('|');return `<button class="ruc" data-r="${i+1}"><b>${i+1}</b><span class="t" lang="ko">${esc(k)}</span><span class="c">${r.dlg.length} dialogs<br>${r.read.filter(b=>b.t!='h').length} texts</span><span class="e">${esc(e)}</span></button>`}).join('')+'</div>';
+}
+function rdlg(n){
+  const ds=(RD[n]||{}).dlg||[];if(!ds.length)return '<p class="info">No dialogs for this unit yet.</p>';
+  return rtr()+ds.map((d,di)=>{const sp=[...new Set(d.lines.map(l=>l.s))];
+    return `<div class="dlg"><div class="dh"><div><b lang="ko">${esc(d.title)}</b><span class="tg">${esc(d.sec||'교재')}</span><div class="info" style="margin:0">${esc(d.te)}</div></div>${TTS?`<button class="sec" data-play="${di}">▶ Play all</button>`:''}</div>
+    ${sp.length>1?`<div class="chips rp2"><span class="info" style="margin:0">Role-play, hide:</span>${sp.map(s=>`<button class="chip" data-hide="${di}|${esc(s)}" aria-pressed="${hideSp==di+'|'+s}" lang="ko">${esc(s)}</button>`).join('')}</div>`:''}
+    <div class="lines">${d.lines.map((l,li)=>{const side=Math.max(0,sp.indexOf(l.s))%2,hid=hideSp==di+'|'+l.s&&!rshown.has('d'+di+'_'+li);
+      return `<div class="ln s${side}" data-l="${di}_${li}"><div class="who" lang="ko">${esc(l.s)}</div><div class="bub${hid?' hid':''}">${hid?'<span class="info" style="margin:0">Tap to check your line</span>':`<span lang="ko">${esc(l.k)}</span>${sayB(l.k)}`}${(tr&&!hid)?`<div class="en">${esc(l.e)}</div>`:''}</div></div>`}).join('')}</div></div>`}).join('');
+}
+function rread(n){
+  const r=(RD[n]||{}).read||[];if(!r.length)return '<p class="info">No reading texts for this unit yet.</p>';
+  return rtr()+'<p class="info" style="margin-top:6px">Tap a paragraph to see its English. 🔊 reads it aloud.</p>'+r.map((b,i)=>{const op=tr||rshown.has(i);
+    if(b.t=='h')return `<div class="rh"><h4 lang="ko">${esc(b.k)}</h4>${sayB(b.k)}${op?`<div class="en">${esc(b.e)}</div>`:''}</div>`;
+    return `<div class="rp${b.t=='box'?' box':''}" data-i="${i}">${b.t=='box'?`<div class="bh">${esc(b.h||'')}${b.title?' · <span lang="ko">'+esc(b.title)+'</span>':''}</div>`:''}<div class="rk"><p lang="ko">${fmt2(b.k)}</p>${sayB(b.k)}</div>${op?`<div class="en">${fmt2(b.e)}</div>`:''}</div>`}).join('');
+}
+function runit(n,view){
+  if(n!=rU){rshown=new Set();hideSp=''}stopTalk();rU=n;if(view){rview=view;sv('k4rview',view)}
+  const [k,e]=T[n-1].split('|'),r=RD[n]||{read:[],dlg:[]};show('read');
+  $('#read').innerHTML=`<div class="row" style="margin-top:0"><button class="sec" id="rback" style="margin:0">◀ Units</button>${n>1?`<button class="sec" data-rgo="${n-1}" style="margin:0">◀ ${n-1}</button>`:''}${n<16?`<button class="sec" data-rgo="${n+1}" style="margin:0">${n+1} ▶</button>`:''}</div>
+  <div class="rhero"><div>${n}과 · 한국어와 한국문화 중급2</div><h3 lang="ko">${esc(k)}</h3><div>${esc(e)}</div></div>
+  <div class="utabs" role="tablist"><button role="tab" data-rv="dl" aria-selected="${rview=='dl'}">대화 Dialogs ${r.dlg.length}</button><button role="tab" data-rv="rd" aria-selected="${rview=='rd'}">읽기 Reading</button></div>
+  ${rview=='rd'?rread(n):rdlg(n)}`;
+}
+function reR(){const y=scrollY;runit(rU);scrollTo(0,y)}
+$('#read').onclick=e=>{
+  const sb=e.target.closest('.say');if(sb){say([sb.dataset.say],sb);return}
+  const b=e.target.closest('button');
+  if(!b){const p=e.target.closest('.rp');if(p&&!tr){const i=+p.dataset.i;rshown.has(i)?rshown.delete(i):rshown.add(i);reR();return}
+    const l=e.target.closest('.ln');if(l&&l.querySelector('.bub.hid')){rshown.add('d'+l.dataset.l);reR()}return}
+  if(b.dataset.r){runit(+b.dataset.r);return}
+  if(b.id=='rback'){rlist();return}
+  if(b.dataset.rgo){runit(+b.dataset.rgo);return}
+  if(b.dataset.rv){runit(rU,b.dataset.rv);return}
+  if(b.id=='rtr'){tr=!tr;sv('k4tr',tr);reR();return}
+  if(b.id=='rate'){rate=rate<0.8?0.9:0.65;sv('k4rate',rate);reR();return}
+  if(b.dataset.hide){hideSp=hideSp==b.dataset.hide?'':b.dataset.hide;rshown=new Set([...rshown].filter(k=>typeof k=='number'));reR();return}
+  if(b.dataset.play!=null){const di=+b.dataset.play,d=RD[rU].dlg[di];
+    say(d.lines.map((l,li)=>Object.assign(new String(l.k),{el:document.querySelector(`.ln[data-l="${di}_${li}"]`)})),b);return}
+};
+$('#tabR').onclick=()=>{tab('tabR');rU?runit(rU):rlist()};
 // ---------- Mock test mode ----------
 const MK=window.MOCK||{tests:[],speak:null,img:{}};
 const TS=MK.tests;
