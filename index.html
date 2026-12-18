@@ -175,6 +175,24 @@ nav.tabs .n{font-size:11px;font-weight:700;background:var(--or);color:#fff;borde
 .bub.hid{cursor:pointer;border:2px dashed var(--clip);background:transparent}
 .ln.now .bub{outline:3px solid var(--or)}
 @media (min-width:768px){main{max-width:760px}.rul{grid-template-columns:1fr 1fr}.ln{max-width:75%}}
+/* iPad and laptop: use the width (same widths as the KIIP 5 app) */
+@media (min-width:768px){
+ main{max-width:920px;padding:24px 28px 48px}
+ .units{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #quiz,#done,#trun{max-width:720px;margin:0 auto}
+ .opts{grid-template-columns:1fr 1fr}
+ .wl{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}.wl .wh{grid-column:1/-1}
+ #rv{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+ #tlist .tpick{display:inline-flex!important;width:calc(50% - 6px);margin-right:6px;vertical-align:top}
+ .lines{max-width:780px}
+}
+@media (min-width:1180px){
+ main{max-width:1180px}
+ .units{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .wl{grid-template-columns:1fr 1fr 1fr}
+ .rul{grid-template-columns:1fr 1fr 1fr}
+ #tlist .tpick{width:calc(33.33% - 6px)}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
